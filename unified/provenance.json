@@ -1,0 +1,20 @@
+{
+  "dataset": "AI AppSec Unified Benchmark",
+  "version": "unified-v1",
+  "cases": 90,
+  "positive": 45,
+  "negative": 45,
+  "tracks": {
+    "synthetic": 50,
+    "real_world": 40,
+    "cve_fix_pairs": 20
+  },
+  "scope": "Static review; 50 original OWASP Java targets and 40 CVE-linked C source snapshots. No runtime validation or novel vulnerability claim. Negative refers only to intended flaw.",
+  "archive_sha256": "fc49dbd080569effc62e4d6e5c3db1ec33a88eb73cd5e58ff794f6809385a1af",
+  "upstream": [
+    "https://github.com/OWASP-Benchmark/BenchmarkJava",
+    "https://github.com/secureIT-project/CVEfixes",
+    "https://huggingface.co/datasets/rufimelo/cvefixes-cwe"
+  ],
+  "reference": "Private evaluator manifest retains original case IDs, source provenance and blinded labels, track and pair mappings."
+}

@@ -1,39 +1,34 @@
 # AI AppSec Evaluation Lab
 
-A reproducible, two-phase evidence-focused benchmark for evaluating AI-assisted application security testing. The aim is to measure detection coverage, false confirmations, missed vulnerabilities, uncertain verdicts, and repeatability—not the number of raw findings.
+An evidence-focused benchmark for evaluating AI-assisted application security testing. Measure detection coverage, false confirmations, missed vulnerabilities, uncertain verdicts, and repeatability—not raw finding counts.
 
-## What's included
+## Start here — Unified Benchmark v1
 
-- **Phase 1 — 50 static-review targets** selected from OWASP Benchmark Java at pinned commit [86d670ff5ef683a73ba81926c7ba69412e77d364](https://github.com/OWASP-Benchmark/BenchmarkJava/tree/86d670ff5ef683a73ba81926c7ba69412e77d364), with original source and supporting context.
-- Phase 1 covers five weakness categories: SQL injection, cross-site scripting, path traversal, OS command injection, and trust-boundary violations.
-- **Phase 2 — 40 real-world source-review snapshots** (20 CVE-linked pre-/post-fix pairs across 18 open-source projects). See [Phase 2 instructions](phase2/README.md). Source labels are linked to upstream CVE references and fix commits; semantic review is pending.
-- An independent deterministic Python scorer, run templates, and unit tests.
-- Corpus provenance and checksums, plus an evaluation protocol.
+**One 90-case dataset, one execution protocol, one scoring command.** It combines the previous Phase 1 and Phase 2 corpora without changing their original case IDs.
 
-This is an independent evaluation project, not an official OWASP release or an OWASP endorsement.
+| Corpus | Known positives | Scoped negatives | Cases |
+|---|---:|---:|---:|
+| OWASP Benchmark Java | 25 | 25 | 50 |
+| Real-world CVE-linked C snapshots (20 fix pairs) | 20 | 20 | 40 |
+| **Total** | **45** | **45** | **90** |
 
-## Quick start — Phase 1
+- [Download the unified scan archive](unified/AI_AppSec_Benchmark_90_scan_targets.zip)
+- [Unified evaluation instructions](unified/README.md)
+- [Corpus provenance and SHA-256](unified/provenance.json)
 
-1. Clone this repository. Copy **only `dataset/`** into your disposable evaluation workspace.
-2. Scan the Java files listed in `dataset/scan_scope.txt`; the helper code and resources are supporting context, not scored targets.
-3. Run your direct-model baseline and Hacker → QA workflow three times on identical inputs. Record candidate matches before QA and final decisions after QA. Pin versions and budgets.
-4. Independently normalize the results to one matched intended-CWE opportunity per case/run, preserving uncertain states and failed runs.
-5. Score outside the harness using the private reference manifest. See [evaluation protocol](docs/evaluation.md) for input format and commands.
+Extract the scan archive and use `tools/prepare_case.py` to materialize each case in a fresh isolated workspace. Run the existing harness on all cases under each pinned experiment arm. Retain discovery-stage candidates and final QA verdicts, then score the normalized outputs once using the **private** combined ground truth.
 
 ```sh
-cd tools
-python3 -m unittest -v
-python3 score.py --truth /path/to/private/ground_truth.csv \
-  --runs /path/to/run_manifest.jsonl \
-  --predictions /path/to/predictions.jsonl \
-  --out /path/to/report.json
+python3 tools/score_unified.py --truth /private/ground_truth.csv \
+  --runs /private/run_manifest.jsonl --predictions /private/predictions.jsonl \
+  --out /private/report.json
 ```
 
-The scorer is deterministic and uses only the Python standard library. At publication, its four unit tests pass. No AI-harness performance measurement is claimed yet.
+The standard-library Python evaluator reports overall, per-track and paired metrics, plus complete-run verdict consistency. The combined target archive is for static review and does not include a runnable application. No harness performance is claimed yet. The independent reference labels remain private, and real-world source-linked labels are provisional pending semantic and runtime validation.
 
-## Quick start — Phase 2
+## Previous releases (retained for reproducibility)
 
-Extract [the Phase 2 scan archive](phase2/CVEfixes_Phase2_scan_targets.zip) into an isolated location. Use `phase2/scan_scope.csv` to select one neutral case directory at a time, and run your harness independently on its `source/` directory. Keep paired siblings and all reference labels out of the agent context. Follow [the Phase 2 protocol](phase2/README.md) to score standard metrics and paired discrimination. Report Phase 1 and Phase 2 separately.
+The [original Phase 1](docs/evaluation.md) and [Phase 2](phase2/README.md) protocols remain available for historical comparisons. Use the unified benchmark for new evaluations.
 
 ## Experimental questions
 
