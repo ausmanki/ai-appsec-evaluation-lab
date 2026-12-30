@@ -14,6 +14,78 @@ An application security dataset for benchmarking vulnerability detection in sour
 - [Dataset structure and evaluation instructions](unified/README.md)
 - [Provenance and archive checksum](unified/provenance.json)
 
+## Phase 1 — step-by-step evaluation with ground truth
+
+Use the unified Dataset 1 (90 cases) for the full static-review baseline. The public dataset supplies inputs; the private reference is used only after analysis to score the observed outcomes. The original 50-case OWASP subset has its own [separate protocol](docs/evaluation.md).
+
+### Step 1 — Download the corpus
+
+```bash
+git clone https://github.com/ausmanki/ai-appsec-evaluation-lab.git
+cd ai-appsec-evaluation-lab
+unzip unified/AI_AppSec_Benchmark_90_scan_targets.zip -d benchmark
+```
+
+Use a fresh extraction directory and verify the archive checksum in the provenance file.
+
+### Step 2 — Prepare the private reference
+
+Obtain the matching, separately distributed `AI_AppSec_Benchmark_90_evaluator_private.zip` from the dataset maintainer. Assuming it is in the Downloads directory:
+
+```bash
+EVALUATOR_DIR="$HOME/appsec-evaluator/dataset1"
+mkdir -p "$EVALUATOR_DIR"
+unzip "$HOME/Downloads/AI_AppSec_Benchmark_90_evaluator_private.zip" \
+  -d "$EVALUATOR_DIR"
+test -f "$EVALUATOR_DIR/ground_truth.csv"
+```
+
+The reference has 90 scoped labels (45 positive and 45 negative). Keep this directory outside the public repository and deny the evaluated system access to it. Reference filenames, mappings and actual outcomes must not be passed into analysis or retrieval.
+
+### Step 3 — Run all 90 cases
+
+Configure the actual command in the [batch script below](#quick-start--run-all-90-cases), save it as `run_batch.sh` in the repository root, and run:
+
+```bash
+bash run_batch.sh
+```
+
+The batch uses separate workspaces and logs. Disable external answer lookup and prior-run context; restrict access to the selected source only. Preserve initial detections and final validation verdicts when available.
+
+### Step 4 — Normalize the observed results
+
+Outside the evaluated system, create `predictions.jsonl` in the private evaluator directory with one independently matched row per case/run and intended weakness. Example format only (replace placeholders and values with actual observations):
+
+```json
+{"run_id":"baseline-1","case_id":"CASE_ID","cwe":"CWE-ID","candidate_detected":true,"verdict":"confirmed"}
+```
+
+Allowed verdicts: `confirmed`, `ruled_out`, `insufficient_evidence`, `candidate`, `no_finding`. Preserve unmatched claims separately. After verifying all 90 cases actually completed, create `run_manifest.jsonl` in the same evaluator directory:
+
+```json
+{"run_id":"baseline-1","arm":"baseline","scope":"all","repeat":1,"status":"complete"}
+```
+
+If some cases were not actually processed, register `incomplete` or `failed`. Do not mistake successful process exit for successful analysis. See the [full input contract](unified/README.md#normalize-batch-results).
+
+### Step 5 — Score against the private ground truth
+
+From the repository root, in the evaluator's separate shell:
+
+```bash
+python3 tools/score_unified.py \
+  --truth "$EVALUATOR_DIR/ground_truth.csv" \
+  --runs "$EVALUATOR_DIR/run_manifest.jsonl" \
+  --predictions "$EVALUATOR_DIR/predictions.jsonl" \
+  --out "$EVALUATOR_DIR/report.json"
+```
+
+Keep the resulting report, case-level outcomes and reference labels private.
+
+### Step 6 — Interpret and repeat
+
+Review candidate and confirmation precision/recall, false positive/negative counts, wrong dismissals, uncertainty, run completeness, and real-world vulnerable/fixed discrimination. Inspect synthetic and real-world track results separately; the latter's source-linked labels remain provisional pending independent semantic and runtime validation. Start with one complete run to establish a baseline; register at least three fresh, identically configured repeats for verdict consistency. For calibration, use the private 20-case development split and freeze configuration before running the 70-case holdout.
+
 ## Quick start — run all 90 cases
 
 Python 3.9+ and Bash are sufficient for the dataset preparation and scoring tools. The security analysis tool or model-based reviewer is configured separately.

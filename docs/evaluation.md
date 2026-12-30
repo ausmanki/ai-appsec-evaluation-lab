@@ -1,5 +1,7 @@
 # Evaluation protocol
 
+For the unified 90-case static baseline, follow the [Phase 1 end-to-end evaluation walkthrough](../README.md#phase-1--step-by-step-evaluation-with-ground-truth). This document describes the original 50-case OWASP subset.
+
 ## Scoring scope
 
 The dataset contains 50 selected OWASP Benchmark Java cases: 25 labeled vulnerable and 25 labeled non-vulnerable for their intended weakness, across five categories. The evaluator-only manifest is intentionally stored separately to prevent accidental exposure to the models. A qualified evaluator can reference the upstream expected-results manifest at the pinned commit, independently verify the mapping, and prepare a local CSV. No model should have access to that manifest during testing.
