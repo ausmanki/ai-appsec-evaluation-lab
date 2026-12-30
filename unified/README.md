@@ -10,6 +10,10 @@ A tool-agnostic source-code dataset for evaluating vulnerability detection, veri
 
 The unified archive provides original source and supporting context, plus a neutral scan-scope manifest. Independent reference labels, split and pair mappings, and detailed provenance are kept in a separate private evaluator bundle. The 20-case development and 70-case holdout split preserves the original split assignments and pair membership. If tuning, use the development split first and freeze the holdout settings.
 
+## Ground-truth file
+
+For this 90-case release, use the separately distributed `AI_AppSec_Benchmark_90_evaluator_private.zip`. Extract its `ground_truth.csv` into an evaluator-only directory. The original `OWASP_Benchmark_50_evaluator_private.zip` is only for the 50-case subset and is not compatible with a full unified run. See the [ground-truth location and handling instructions](../README.md#ground-truth--evaluator-only). Neither answer key is hosted publicly.
+
 ## Batch execution
 
 Follow the [full-corpus batch execution example](../README.md#quick-start--run-all-90-cases) to process all 90 cases with a single batch invocation. It creates separate source workspaces, logs and process statuses for each case; the analysis command is configurable. Keep other cases and reference labels inaccessible to the evaluated system.

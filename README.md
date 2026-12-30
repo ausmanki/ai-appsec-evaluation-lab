@@ -80,6 +80,19 @@ The loop attempts all 90 cases and stores separate logs and process statuses in 
 
 For repeatability experiments, execute the batch three times under each fixed configuration. Each invocation creates a new run directory.
 
+## Ground truth — evaluator only
+
+The public scan archive intentionally excludes case-level ground truth. The separately distributed evaluator bundles contain:
+
+| Evaluation scope | Private evaluator archive | Reference file |
+|---|---|---|
+| Unified Dataset 1 (90 cases) | `AI_AppSec_Benchmark_90_evaluator_private.zip` | `ground_truth.csv` |
+| Original OWASP Java subset (50 cases) | `OWASP_Benchmark_50_evaluator_private.zip` | `ground_truth.csv` |
+
+Use the **90-case bundle** with the unified dataset and `tools/score_unified.py`. Obtain the matching evaluator bundle separately from the dataset maintainer; it is not available in this public repository. Extract it into an evaluator-only directory and pass the path to its `ground_truth.csv` using the scorer's `--truth` option. Never include these files in the analysis workspace.
+
+The original OWASP subset's labels are derived from the official expected-results manifest at the pinned upstream commit. The real-world subset's labels are source-verified CVE fix associations, pending semantic and runtime validation. The private bundle contains the combined labels, split/pair mapping and detailed provenance. Do not treat negative labels as a claim that a file is universally vulnerability-free.
+
 ## Evaluation
 
 The dataset supports measurement of vulnerability detection, false positives and false negatives, precision, recall, uncertainty, repeated-run consistency, and discrimination between vulnerable and fixed code.

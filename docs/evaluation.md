@@ -6,6 +6,10 @@ The dataset contains 50 selected OWASP Benchmark Java cases: 25 labeled vulnerab
 
 This is a static source-review dataset, not a deployable test application. Use local isolated authorized test environments only. Do not use production code or data.
 
+## Ground-truth location
+
+For the original 50-case OWASP subset, the separately distributed `OWASP_Benchmark_50_evaluator_private.zip` contains `ground_truth.csv`. The bundle is not included in this repository. For the unified 90-case benchmark, use the [matching 90-case evaluator bundle](../README.md#ground-truth--evaluator-only) instead.
+
 ## Ground-truth format
 
 The evaluator requires a CSV with these columns:
