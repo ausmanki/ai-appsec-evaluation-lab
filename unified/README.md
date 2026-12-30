@@ -10,6 +10,10 @@ A tool-agnostic source-code dataset for evaluating vulnerability detection, veri
 
 The unified archive provides original source and supporting context, plus a neutral scan-scope manifest. Independent reference labels, split and pair mappings, and detailed provenance are kept in a separate private evaluator bundle. The 20-case development and 70-case holdout split preserves the original split assignments and pair membership. If tuning, use the development split first and freeze the holdout settings.
 
+## Batch execution
+
+Follow the [full-corpus batch execution example](../README.md#quick-start--run-all-90-cases) to process all 90 cases with a single batch invocation. It creates separate source workspaces, logs and process statuses for each case; the analysis command is configurable. Keep other cases and reference labels inaccessible to the evaluated system.
+
 ## Execute the evaluation
 
 1. Download [AI_AppSec_Benchmark_90_scan_targets.zip](AI_AppSec_Benchmark_90_scan_targets.zip) and extract it. Verify its SHA-256 against [provenance.json](provenance.json).
@@ -32,6 +36,26 @@ The unified archive provides original source and supporting context, plus a neut
    ```
 
 The report includes pooled and track-specific candidate and final precision/recall, FP/FN counts, wrong dismissals, insufficient evidence, run completeness, flip rates (at least three complete repeats), and real-world paired discrimination. Compare arm results together with cost, latency and human-review effort. Never infer general accuracy from the pooled score alone.
+
+## Normalize batch results
+
+Create a run manifest and a prediction file in JSON Lines format. These are schema examples only; use actual case IDs, matched CWEs, and observed outcomes. Keep the reference labels inaccessible during analysis.
+
+`run_manifest.jsonl`:
+
+```json
+{"run_id":"baseline-1","arm":"system-a","scope":"all","repeat":1,"status":"complete"}
+```
+
+Register `complete` only after reviewing all scoped cases; otherwise use `incomplete` or `failed`.
+
+`predictions.jsonl`:
+
+```json
+{"run_id":"baseline-1","case_id":"CASE_ID","cwe":"CWE-89","candidate_detected":true,"verdict":"confirmed"}
+```
+
+Accepted verdicts: `confirmed`, `ruled_out`, `insufficient_evidence`, `candidate`, and `no_finding`. Normalize matching claims independently; preserve unmatched findings separately. See the [scoring contract](../docs/evaluation.md) for details.
 
 ## Evidence and limits
 

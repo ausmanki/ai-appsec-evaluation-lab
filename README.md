@@ -14,6 +14,72 @@ An application security dataset for benchmarking vulnerability detection in sour
 - [Dataset structure and evaluation instructions](unified/README.md)
 - [Provenance and archive checksum](unified/provenance.json)
 
+## Quick start — run all 90 cases
+
+Python 3.9+ and Bash are sufficient for the dataset preparation and scoring tools. The security analysis tool or model-based reviewer is configured separately.
+
+```bash
+git clone https://github.com/ausmanki/ai-appsec-evaluation-lab.git
+cd ai-appsec-evaluation-lab
+unzip unified/AI_AppSec_Benchmark_90_scan_targets.zip -d benchmark
+```
+
+Verify the archive checksum against [provenance.json](unified/provenance.json). Save the following as `run_batch.sh` in the repository root. Replace the analysis-command placeholder and any options with the actual command for the system being evaluated. It must accept the isolated source workspace as its final argument and return nonzero when processing fails.
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+
+analyzer=(/absolute/path/to/analysis-command)
+if ! command -v "${analyzer[0]}" >/dev/null; then
+  echo "Configure the analysis command first." >&2
+  exit 1
+fi
+run_dir="$(mktemp -d "$PWD/eval-run.XXXXXX")"
+mkdir -p "$run_dir/workspaces" "$run_dir/results"
+printf 'case_id,status\n' > "$run_dir/status.csv"
+failed=0
+
+# Skip the CSV header.
+{
+  read -r header
+  while IFS=, read -r case_id source_directory context_directory; do
+    workspace="$run_dir/workspaces/$case_id"
+    echo "Evaluating $case_id"
+
+    if python3 tools/prepare_case.py \
+      --dataset benchmark --case "$case_id" --out "$workspace" \
+      > "$run_dir/results/$case_id.prepare.log" 2>&1; then
+
+      if "${analyzer[@]}" "$workspace" < /dev/null \
+        > "$run_dir/results/$case_id.log" 2>&1; then
+        printf '%s,success\n' "$case_id" >> "$run_dir/status.csv"
+      else
+        printf '%s,analysis_failed\n' "$case_id" >> "$run_dir/status.csv"
+        failed=$((failed + 1))
+      fi
+    else
+      printf '%s,preparation_failed\n' "$case_id" >> "$run_dir/status.csv"
+      failed=$((failed + 1))
+    fi
+  done
+} < benchmark/scan_scope.csv
+
+echo "Results: $run_dir"
+echo "Failed cases: $failed"
+if (( failed > 0 )); then exit 1; fi
+```
+
+Start the entire batch with:
+
+```bash
+bash run_batch.sh
+```
+
+The loop attempts all 90 cases and stores separate logs and process statuses in a new run directory. Run each case in a fresh analysis session and enforce access restrictions so the analysis process can see only its selected source workspace—not sibling cases, other results, reference labels or external answer lookup. A successful command exit is not proof of completed analysis: review the logs and mark a run complete only when all scoped cases were actually processed.
+
+For repeatability experiments, execute the batch three times under each fixed configuration. Each invocation creates a new run directory.
+
 ## Evaluation
 
 The dataset supports measurement of vulnerability detection, false positives and false negatives, precision, recall, uncertainty, repeated-run consistency, and discrimination between vulnerable and fixed code.
