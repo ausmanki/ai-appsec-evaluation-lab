@@ -98,6 +98,10 @@ The case-level reference labels and pair assignments are intentionally excluded 
 
 This is a static source-review corpus, not a runnable application. The negative label refers only to the intended weakness, not an assertion that the code is free of all vulnerabilities. The OWASP labels come from the upstream benchmark; real-world source-linked labels are provisional pending independent semantic and runtime validation. No detection performance or generalization claim is made. Public source may be familiar to models or tools.
 
+## Dataset 2 — planned runtime and business-logic benchmark
+
+A separate runtime evidence-validation corpus is planned. See the [Dataset 2 design specification](dataset2/README.md) for the proposed fixtures, independent evidence oracle, security invariants, ground-truth contract and evaluation metrics. The current 90-case static benchmark remains unchanged; runnable Dataset 2 fixtures have not yet been released.
+
 ## Earlier releases
 
 The [OWASP Java subset](docs/evaluation.md) and [CVE-linked subset](phase2/README.md) are retained for reproducibility. The unified dataset is the recommended starting point.
