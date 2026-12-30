@@ -1,0 +1,16 @@
+{
+  "dataset": "CVEfixes-derived real-world source review pilot",
+  "version": "phase2-v1",
+  "index": "https://huggingface.co/datasets/rufimelo/cvefixes-cwe",
+  "index_attribution": "CVEfixes-derived secondary index; original project https://github.com/secureIT-project/CVEfixes",
+  "source_verification": "CVE.org records linked to the exact upstream fixing commits; original changed files downloaded at fixing commit and its parent. Fix-side Git blob SHA verified; source bytes unchanged. Labels still require independent semantic review; no runtime tests performed.",
+  "counts": {
+    "pairs": 20,
+    "cases": 40,
+    "positive": 20,
+    "negative": 20,
+    "projects": 18
+  },
+  "archive_sha256": "6e2a7e9f66f26a12321475550d5eba00787c4b9f1222ea0517653d10c3b7ea0d",
+  "scope": "C source files, not complete repos; some cases include multiple files when the fix changed them. Before/after map, commit-level provenance and reference labels are evaluator-only."
+}
