@@ -1,0 +1,14 @@
+# Evaluator-only data and model outputs
+ground_truth.csv
+upstream_expected_selected.csv
+expectedresults*.csv
+*evaluator_private*.zip
+private/
+runs/
+report.json
+run_manifest.jsonl
+predictions.jsonl
+__pycache__/
+*.pyc
+.venv/
+.env
