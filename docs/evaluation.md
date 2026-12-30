@@ -10,7 +10,7 @@ This is a static source-review dataset, not a deployable test application. Use l
 
 ## Ground-truth location
 
-For the original 50-case OWASP subset, the separately distributed `OWASP_Benchmark_50_evaluator_private.zip` contains `ground_truth.csv`. The bundle is not included in this repository. For the unified 90-case benchmark, use the [matching 90-case evaluator bundle](../README.md#ground-truth--evaluator-only) instead.
+For the original 50-case OWASP subset, the separately distributed `OWASP_Benchmark_50_evaluator_private.zip` contains `ground_truth.csv`. The original 50-case ZIP is not included in this repository. The 50-case labels are also included in the publicly hosted [unified 90-case evaluator bundle](../evaluator/AI_AppSec_Benchmark_90_evaluator_private.zip); use the unified scorer for a full 90-case experiment.
 
 ## Ground-truth format
 

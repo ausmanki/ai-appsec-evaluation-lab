@@ -16,5 +16,7 @@
     "https://github.com/secureIT-project/CVEfixes",
     "https://huggingface.co/datasets/rufimelo/cvefixes-cwe"
   ],
-  "reference": "Private evaluator manifest retains original case IDs, source provenance and blinded labels, track and pair mappings."
+  "reference": "Publicly distributed evaluator-only manifest, separate from scan inputs, retains original case IDs, source provenance, reference labels and track/pair mappings.",
+  "evaluator_archive": "evaluator/AI_AppSec_Benchmark_90_evaluator_private.zip",
+  "evaluator_archive_sha256": "aa374e270df0cd0c703b817f2a0ef15b8c3fa3145b4b067898a0c9fab6c578a6"
 }

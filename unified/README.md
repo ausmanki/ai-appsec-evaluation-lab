@@ -8,13 +8,13 @@ A tool-agnostic source-code dataset for evaluating vulnerability detection, veri
 | Real-world CVE-linked C snapshots (20 pre/post-fix pairs) | 20 | 20 | 40 |
 | Total | 45 | 45 | 90 |
 
-The unified archive provides original source and supporting context, plus a neutral scan-scope manifest. Independent reference labels, split and pair mappings, and detailed provenance are kept in a separate private evaluator bundle. The 20-case development and 70-case holdout split preserves the original split assignments and pair membership. If tuning, use the development split first and freeze the holdout settings.
+The unified archive provides original source and supporting context, plus a neutral scan-scope manifest. Independent reference labels, split and pair mappings, and detailed provenance are published in a separate evaluator-only bundle. The 20-case development and 70-case holdout split preserves the original split assignments and pair membership. If tuning, use the development split first and freeze the holdout settings.
 
-For an end-to-end walkthrough covering download, private reference setup, batch execution, normalized outputs and scoring, see [Phase 1 — step-by-step evaluation with ground truth](../README.md#phase-1--step-by-step-evaluation-with-ground-truth).
+For an end-to-end walkthrough covering download, evaluator-only reference setup, batch execution, normalized outputs and scoring, see [Phase 1 — step-by-step evaluation with ground truth](../README.md#phase-1--step-by-step-evaluation-with-ground-truth).
 
 ## Ground-truth file
 
-For this 90-case release, use the separately distributed `AI_AppSec_Benchmark_90_evaluator_private.zip`. Extract its `ground_truth.csv` into an evaluator-only directory. The original `OWASP_Benchmark_50_evaluator_private.zip` is only for the 50-case subset and is not compatible with a full unified run. See the [ground-truth location and handling instructions](../README.md#ground-truth--evaluator-only). Neither answer key is hosted publicly.
+For this 90-case release, download the [evaluator bundle](../evaluator/AI_AppSec_Benchmark_90_evaluator_private.zip). Extract its `ground_truth.csv` into an evaluator-only directory. The original `OWASP_Benchmark_50_evaluator_private.zip` is only for the 50-case subset and is not compatible with a full unified run. See the [ground-truth location and handling instructions](../README.md#ground-truth--evaluator-only). The unified key is now publicly hosted outside the scan archive. The original 50-case ZIP is still a legacy separate bundle.
 
 ## Batch execution
 
@@ -33,7 +33,7 @@ Follow the [full-corpus batch execution example](../README.md#quick-start--run-a
    Run from the repository root or use the absolute script path. The workspace contains only the selected source and applicable supporting context. Evaluate each case independently. Prevent access to other cases, reference labels and external answer lookup during the evaluation. Do not expose vulnerable code to a public network. Review statically; this corpus is not a runnable app.
 3. Evaluate all 90 case workspaces with the selected tool or system under fixed settings. Record initial detections and final verdicts when available. For comparative experiments, use identical input cases, comparable budgets, and at least three independent repeats per configuration. Record versions, configuration, and runtime constraints.
 4. Independently match each claim to the intended case/CWE and normalize one prediction per case/run. Preserve explicit ruled-out, insufficient-evidence and unvalidated candidate verdicts. Log unmatched claims separately. A run must not be marked complete unless every scoped case was actually processed. Use [schemas and definitions](../docs/evaluation.md).
-5. From the repository root, score all tracks in one command using the private reference bundle:
+5. From the repository root, score all tracks in one command using the separate evaluator reference bundle:
 
    ```sh
    python3 tools/score_unified.py --truth /private/ground_truth.csv \

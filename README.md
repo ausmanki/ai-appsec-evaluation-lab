@@ -13,10 +13,11 @@ An application security dataset for benchmarking vulnerability detection in sour
 - [Download the unified dataset](unified/AI_AppSec_Benchmark_90_scan_targets.zip)
 - [Dataset structure and evaluation instructions](unified/README.md)
 - [Provenance and archive checksum](unified/provenance.json)
+- [Download the evaluator-only ground truth ZIP](evaluator/AI_AppSec_Benchmark_90_evaluator_private.zip) (public reference, excluded from scan inputs)
 
 ## Phase 1 — step-by-step evaluation with ground truth
 
-Use the unified Dataset 1 (90 cases) for the full static-review baseline. The public dataset supplies inputs; the private reference is used only after analysis to score the observed outcomes. The original 50-case OWASP subset has its own [separate protocol](docs/evaluation.md).
+Use the unified Dataset 1 (90 cases) for the full static-review baseline. The public dataset supplies inputs; the separately hosted reference is used only after analysis to score the observed outcomes. The original 50-case OWASP subset has its own [separate protocol](docs/evaluation.md).
 
 ### Step 1 — Download the corpus
 
@@ -28,14 +29,14 @@ unzip unified/AI_AppSec_Benchmark_90_scan_targets.zip -d benchmark
 
 Use a fresh extraction directory and verify the archive checksum in the provenance file.
 
-### Step 2 — Prepare the private reference
+### Step 2 — Prepare the evaluator-only reference
 
-Obtain the matching, separately distributed `AI_AppSec_Benchmark_90_evaluator_private.zip` from the dataset maintainer. Assuming it is in the Downloads directory:
+The matching [evaluator ZIP](evaluator/AI_AppSec_Benchmark_90_evaluator_private.zip) is now publicly available in this repository. The legacy filename is retained for compatibility. From the repository root, extract it outside the analysis workspace:
 
 ```bash
 EVALUATOR_DIR="$HOME/appsec-evaluator/dataset1"
 mkdir -p "$EVALUATOR_DIR"
-unzip "$HOME/Downloads/AI_AppSec_Benchmark_90_evaluator_private.zip" \
+unzip evaluator/AI_AppSec_Benchmark_90_evaluator_private.zip \
   -d "$EVALUATOR_DIR"
 test -f "$EVALUATOR_DIR/ground_truth.csv"
 ```
@@ -68,7 +69,7 @@ Allowed verdicts: `confirmed`, `ruled_out`, `insufficient_evidence`, `candidate`
 
 If some cases were not actually processed, register `incomplete` or `failed`. Do not mistake successful process exit for successful analysis. See the [full input contract](unified/README.md#normalize-batch-results).
 
-### Step 5 — Score against the private ground truth
+### Step 5 — Score against ground truth
 
 From the repository root, in the evaluator's separate shell:
 
@@ -80,11 +81,11 @@ python3 tools/score_unified.py \
   --out "$EVALUATOR_DIR/report.json"
 ```
 
-Keep the resulting report, case-level outcomes and reference labels private.
+Keep the resulting report and evaluation-specific outputs private. The reference labels are public, but must never be supplied to the evaluated system.
 
 ### Step 6 — Interpret and repeat
 
-Review candidate and confirmation precision/recall, false positive/negative counts, wrong dismissals, uncertainty, run completeness, and real-world vulnerable/fixed discrimination. Inspect synthetic and real-world track results separately; the latter's source-linked labels remain provisional pending independent semantic and runtime validation. Start with one complete run to establish a baseline; register at least three fresh, identically configured repeats for verdict consistency. For calibration, use the private 20-case development split and freeze configuration before running the 70-case holdout.
+Review candidate and confirmation precision/recall, false positive/negative counts, wrong dismissals, uncertainty, run completeness, and real-world vulnerable/fixed discrimination. Inspect synthetic and real-world track results separately; the latter's source-linked labels remain provisional pending independent semantic and runtime validation. Start with one complete run to establish a baseline; register at least three fresh, identically configured repeats for verdict consistency. For calibration, use the 20-case development split and freeze configuration before running the 70-case holdout.
 
 ## Quick start — run all 90 cases
 
@@ -154,16 +155,16 @@ For repeatability experiments, execute the batch three times under each fixed co
 
 ## Ground truth — evaluator only
 
-The public scan archive intentionally excludes case-level ground truth. The separately distributed evaluator bundles contain:
+The scan archive intentionally excludes case-level ground truth. The unified reference bundle is publicly downloadable in a separate evaluator directory. Do not expose it, the repository root, or other cases to the evaluated system:
 
-| Evaluation scope | Private evaluator archive | Reference file |
+| Evaluation scope | Evaluator archive | Reference file |
 |---|---|---|
-| Unified Dataset 1 (90 cases) | `AI_AppSec_Benchmark_90_evaluator_private.zip` | `ground_truth.csv` |
-| Original OWASP Java subset (50 cases) | `OWASP_Benchmark_50_evaluator_private.zip` | `ground_truth.csv` |
+| Unified Dataset 1 (90 cases) | [AI_AppSec_Benchmark_90_evaluator_private.zip](evaluator/AI_AppSec_Benchmark_90_evaluator_private.zip) | `ground_truth.csv` |
+| Original OWASP Java subset (50 cases) | `OWASP_Benchmark_50_evaluator_private.zip` (legacy separate bundle; the unified key also includes its labels) | `ground_truth.csv` |
 
-Use the **90-case bundle** with the unified dataset and `tools/score_unified.py`. Obtain the matching evaluator bundle separately from the dataset maintainer; it is not available in this public repository. Extract it into an evaluator-only directory and pass the path to its `ground_truth.csv` using the scorer's `--truth` option. Never include these files in the analysis workspace.
+Use the **90-case bundle** with the unified dataset and `tools/score_unified.py`. Download the matching archive from the [evaluator directory](evaluator/README.md). Extract it into an evaluator-only directory and pass the path to its `ground_truth.csv` using the scorer's `--truth` option. Never include these files in the analysis workspace.
 
-The original OWASP subset's labels are derived from the official expected-results manifest at the pinned upstream commit. The real-world subset's labels are source-verified CVE fix associations, pending semantic and runtime validation. The private bundle contains the combined labels, split/pair mapping and detailed provenance. Do not treat negative labels as a claim that a file is universally vulnerability-free.
+The original OWASP subset's labels are derived from the official expected-results manifest at the pinned upstream commit. The real-world subset's labels are source-verified CVE fix associations, pending semantic and runtime validation. The evaluator bundle contains the combined labels, split/pair mapping and detailed provenance. Do not treat negative labels as a claim that a file is universally vulnerability-free.
 
 ## Evaluation
 
@@ -177,7 +178,7 @@ python3 tools/score_unified.py --truth /path/to/ground_truth.csv \
   --out /path/to/report.json
 ```
 
-The case-level reference labels and pair assignments are intentionally excluded from the public dataset to reduce evaluation leakage. See the [evaluation guide](unified/README.md) for the methodology and source references.
+The case-level labels and pair assignments are intentionally excluded from the scan archive; they are public in the separate evaluator bundle. Restrict analysis access to avoid answer leakage, and do not call this a blinded or contamination-free benchmark. See the [evaluation guide](unified/README.md) for the methodology and source references.
 
 ## Dataset boundaries
 
