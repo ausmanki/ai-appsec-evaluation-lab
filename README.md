@@ -1,48 +1,41 @@
 # AI AppSec Evaluation Lab
 
-An evidence-focused benchmark for evaluating AI-assisted application security testing. Measure detection coverage, false confirmations, missed vulnerabilities, uncertain verdicts, and repeatability—not raw finding counts.
+An application security dataset for benchmarking vulnerability detection in source code. It is intended for static analysis tools, AI-assisted code review systems, research experiments, and human-assisted evaluation.
 
-## Start here — Unified Benchmark v1
+## Unified Benchmark v1
 
-**One 90-case dataset, one execution protocol, one scoring command.** It combines the previous Phase 1 and Phase 2 corpora without changing their original case IDs.
-
-| Corpus | Known positives | Scoped negatives | Cases |
+| Corpus | Positive cases | Scoped negative cases | Total |
 |---|---:|---:|---:|
 | OWASP Benchmark Java | 25 | 25 | 50 |
 | Real-world CVE-linked C snapshots (20 fix pairs) | 20 | 20 | 40 |
 | **Total** | **45** | **45** | **90** |
 
-- [Download the unified scan archive](unified/AI_AppSec_Benchmark_90_scan_targets.zip)
-- [Unified evaluation instructions](unified/README.md)
-- [Corpus provenance and SHA-256](unified/provenance.json)
+- [Download the unified dataset](unified/AI_AppSec_Benchmark_90_scan_targets.zip)
+- [Dataset structure and evaluation instructions](unified/README.md)
+- [Provenance and archive checksum](unified/provenance.json)
 
-Extract the scan archive and use `tools/prepare_case.py` to materialize each case in a fresh isolated workspace. Run the existing harness on all cases under each pinned experiment arm. Retain discovery-stage candidates and final QA verdicts, then score the normalized outputs once using the **private** combined ground truth.
+## Evaluation
+
+The dataset supports measurement of vulnerability detection, false positives and false negatives, precision, recall, uncertainty, repeated-run consistency, and discrimination between vulnerable and fixed code.
+
+Extract the archive and use `tools/prepare_case.py` to create an isolated workspace for each case. Evaluate the cases independently and normalize results to the documented prediction format. The Python standard-library scoring framework accepts a separately maintained reference manifest and produces overall, per-track and paired metrics.
 
 ```sh
-python3 tools/score_unified.py --truth /private/ground_truth.csv \
-  --runs /private/run_manifest.jsonl --predictions /private/predictions.jsonl \
-  --out /private/report.json
+python3 tools/score_unified.py --truth /path/to/ground_truth.csv \
+  --runs /path/to/run_manifest.jsonl --predictions /path/to/predictions.jsonl \
+  --out /path/to/report.json
 ```
 
-The standard-library Python evaluator reports overall, per-track and paired metrics, plus complete-run verdict consistency. The combined target archive is for static review and does not include a runnable application. No harness performance is claimed yet. The independent reference labels remain private, and real-world source-linked labels are provisional pending semantic and runtime validation.
+The case-level reference labels and pair assignments are intentionally excluded from the public dataset to reduce evaluation leakage. See the [evaluation guide](unified/README.md) for the methodology and source references.
 
-## Previous releases (retained for reproducibility)
+## Dataset boundaries
 
-The [original Phase 1](docs/evaluation.md) and [Phase 2](phase2/README.md) protocols remain available for historical comparisons. Use the unified benchmark for new evaluations.
+This is a static source-review corpus, not a runnable application. The negative label refers only to the intended weakness, not an assertion that the code is free of all vulnerabilities. The OWASP labels come from the upstream benchmark; real-world source-linked labels are provisional pending independent semantic and runtime validation. No detection performance or generalization claim is made. Public source may be familiar to models or tools.
 
-## Experimental questions
+## Earlier releases
 
-- Does AI discovery surface known-positive cases?
-- Does evidence-oriented QA reject false claims without incorrectly dismissing real issues?
-- Do final verdicts change between fresh, identically configured runs?
-- Does multi-model QA improve matched outcomes beyond single-model repeated-run variability, at comparable resource budgets?
-
-## Boundaries
-
-This is **not a runnable web application**, and no vulnerable application should be exposed to the public network. Only the deliberately scoped weakness in each selected case is scored. Phase 2 contains original changed source files, not complete repositories. Negative labels do not mean globally vulnerability-free code. OWASP's labels are independent of your harness, but public and potentially familiar to training data; a clean-room, independently reviewed holdout should follow this pilot.
-
-Ground-truth rows and internal model traces are deliberately not committed. Keep them in a separate evaluator-only directory and do not expose them to either discovery or QA agents.
+The [OWASP Java subset](docs/evaluation.md) and [CVE-linked subset](phase2/README.md) are retained for reproducibility. The unified dataset is the recommended starting point.
 
 ## License and attribution
 
-The Java source and support files come from the OWASP Benchmark Project and retain their original headers and GNU General Public License v2 (GPL-2.0). The evaluation tooling and Phase 1 use GPL-2.0; see [LICENSE](LICENSE). Phase 2 is a collection of independent files retaining their own upstream licenses and notices, not relicensed by this repository. Provenance is documented for [Phase 1](docs/provenance.json) and [Phase 2](phase2/provenance.json).
+The Java source and support files come from the OWASP Benchmark Project and retain their original headers and GNU General Public License v2 (GPL-2.0). The evaluation tooling and Java subset use GPL-2.0; see [LICENSE](LICENSE). The CVE-linked subset is a collection of independent third-party files retaining their own upstream licenses and notices, not relicensed by this repository. See [OWASP provenance](docs/provenance.json), [CVE-linked provenance](phase2/provenance.json), and [unified provenance](unified/provenance.json). Never deploy intentionally vulnerable source in a public environment.

@@ -15,13 +15,13 @@ unzip phase2/CVEfixes_Phase2_scan_targets.zip -d /path/to/isolated/phase2-input
 
 Verify the archive hash against [provenance.json](provenance.json). `scan_scope.csv` maps neutral case IDs to their source directories. The archive includes exact original source bytes, upstream licensing notices, and source-project attribution. There are no target CVE labels, before/after labels, commit mappings, pair assignments, or ground-truth CSV in it.
 
-**Important:** Feed one case's `cases/<id>/source/` at a time, in shuffled order and in a fresh session. Do NOT pass both sibling snapshots together, let agents search the archive, provide this repository or documentation as a retrieval corpus, or permit source/answer lookup. The code and project names remain publicly recognizable, so training contamination cannot be ruled out.
+**Important:** Feed one case's `cases/<id>/source/` at a time, in shuffled order and in a fresh session. Do NOT pass both sibling snapshots together, allow evaluated systems to search the archive, provide this repository or documentation as a retrieval corpus, or permit source/answer lookup. The code and project names remain publicly recognizable, so training contamination cannot be ruled out.
 
 ## Execute and score
 
-1. Freeze the same architecture, prompt, model, budget and scope used for your baseline. Execute the 40 cases independently; repeat three times. Preserve pre-QA candidates and final verdicts, plus evidence type and run completeness.
+1. Freeze the tool or model configuration, budget and scope for each comparison. Execute the 40 cases independently; repeat three times. Preserve initial detections and final verdicts, plus evidence type and run completeness.
 2. Use one explicit normalized record per matched intended weakness and case. In Phase 2, use the opaque directory ID as `case_id` (not the original basename). A qualified, blinded reviewer first identifies matching claims, then the offline evaluator joins the independent reference. Keep off-scope or unmatched findings for separate triage.
-3. Keep the private Phase 2 evaluator package outside the harness. Its CSV has the same scorer fields as Phase 1 plus pair and CVE identifiers. Do not give it to the models.
+3. Keep the private Phase 2 evaluator package outside the evaluated system. Its CSV has the same scorer fields as Phase 1 plus pair and CVE identifiers. Do not give it to the models.
 4. Run the existing deterministic scorer on the Phase 2 manifest and predictions; optionally assess pair discrimination:
 
 ```sh
@@ -32,7 +32,7 @@ python3 phase2/score_pairs.py --truth /path/to/private/ground_truth.csv \
   --report /path/to/phase2_report.json --out /path/to/pair_report.json
 ```
 
-`score_pairs.py` measures whether the harness confirms the pre-fix target issue AND explicitly rules out or does not report the corresponding issue after the fix. An uncertain or unvalidated patched-side verdict does not count as a correct pair. Run-level precision, recall, false positives/negatives and repeated-run verdict flips are still calculated by `tools/score.py`.
+`score_pairs.py` measures whether the evaluated system confirms the pre-fix target issue AND explicitly rules out or does not report the corresponding issue after the fix. An uncertain or unvalidated patched-side verdict does not count as a correct pair. Run-level precision, recall, false positives/negatives and repeated-run verdict flips are still calculated by `tools/score.py`.
 
 Report Phase 1 and Phase 2 scores separately. Do not pool denominators without accounting for their different scopes and selection effects. Before tuning, use the private project-grouped development split (5 pairs) and holdout (15 pairs) selected by the evaluator; only the human custodian sees the split. These are not production exploitability or full-repository detection claims.
 

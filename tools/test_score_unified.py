@@ -9,7 +9,7 @@ class UnifiedTest(unittest.TestCase):
                 ("c","real_world",True,"p","before"),("d","real_world",False,"p","after")]:
             t[cid]={"case_id":cid,"track":track,"positive":pos,"known_vulnerable":str(pos).lower(),
                     "cwe":"CWE-89","category":"test","split":"holdout","pair_id":pair,"side":side}
-        runs=[{"run_id":str(i),"arm":"harness","scope":"all","repeat":i,"status":"complete"} for i in range(1,4)]
+        runs=[{"run_id":str(i),"arm":"system-a","scope":"all","repeat":i,"status":"complete"} for i in range(1,4)]
         predictions=[]
         for r in runs:
             for c in ["a","c"]:

@@ -15,11 +15,7 @@ Use the Java basename as the case ID, the upstream category, the specific intend
 
 ## Suggested experiment
 
-- **A:** Direct, single-model review, no separate QA.
-- **B:** Existing single-model Hacker → evidence QA.
-- **C:** Same first-stage outputs → a different QA model (optional controlled architecture test; never change multiple factors at once).
-
-Pin the model versions, inputs, prompts, tool permissions and budgets. Run all scoped cases in three fresh sessions per arm. If possible, reuse the exact frozen first-stage candidate outputs for the QA-model comparison. Track spend, wall time, and human reviewer effort. No ground-truth data is supplied to either model.
+Compare detection systems or configurations under matched conditions. Pin model or tool versions, inputs, configuration, permissions and budgets. Run every scoped case in three independent repeats per configuration. If comparing validation methods, freeze the initial candidate inputs where appropriate. Record cost, elapsed time, and reviewer effort. Keep reference data separate from the evaluated system.
 
 ## Normalize outcomes locally
 
@@ -39,7 +35,7 @@ Prediction JSONL schema (illustrative placeholders, not actual findings):
 {"run_id":"A-r1","case_id":"<exact Java basename without .java>","cwe":"<matched CWE>","candidate_detected":true,"verdict":"insufficient_evidence"}
 ```
 
-Record whether the matching issue was surfaced before validation using `candidate_detected`. Final verdict values: `confirmed`, `ruled_out`, `insufficient_evidence`, `candidate` (unvalidated claim), or `no_finding`. Confirmed/candidate must have been detected; no_finding cannot have been detected. Log evidence IDs, evidence type, prerequisites, and QA reasoning separately. Omitting a prediction means no matching finding **only for an explicitly complete run**.
+Record whether the matching issue was surfaced before validation using `candidate_detected`. Final verdict values: `confirmed`, `ruled_out`, `insufficient_evidence`, `candidate` (unvalidated claim), or `no_finding`. Confirmed/candidate must have been detected; no_finding cannot have been detected. Log evidence IDs, evidence type, prerequisites, and validation rationale separately. Omitting a prediction means no matching finding **only for an explicitly complete run**.
 
 ## Score and interpret
 
